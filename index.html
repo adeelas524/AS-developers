@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CalcPro — Professional Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* LIGHT THEME */
+[data-theme="light"] {
+  --bg: linear-gradient(135deg, #e8edf8 0%, #f0f0ff 100%);
+  --surface: #ffffff;
+  --surface2: #f8f9ff;
+  --accent: #2563eb;
+  --accent2: #ef4444;
+  --accent3: #059669;
+  --text: #111827;
+  --text-muted: #9ca3af;
+  --btn-mid: #f3f4f6;
+  --btn-num: #ffffff;
+  --btn-num-border: rgba(0,0,0,0.06);
+  --btn-op-bg: rgba(37,99,235,0.07);
+  --btn-func-bg: #f3f4f6;
+  --btn-clear-bg: rgba(239,68,68,0.07);
+  --notch-bg: #eef2ff;
+  --notch-dot: #dde3f0;
+  --shadow: rgba(37,99,235,0.12);
+  --hist-bg: #f3f4f6;
+  --hist-border: rgba(0,0,0,0.06);
+  --frame-shadow: 0 0 0 1px rgba(0,0,0,0.05), 0 40px 80px rgba(0,0,0,0.12), 0 0 40px rgba(37,99,235,0.12);
+}
+
+/* DARK THEME */
+[data-theme="dark"] {
+  --bg: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+  --surface: #13131a;
+  --surface2: #1c1c28;
+  --accent: #6d9eff;
+  --accent2: #ff6b6b;
+  --accent3: #34d399;
+  --text: #f0f0ff;
+  --text-muted: #6b6b8a;
+  --btn-mid: #1e1e2e;
+  --btn-num: #1e1e2e;
+  --btn-num-border: rgba(255,255,255,0.06);
+  --btn-op-bg: rgba(109,158,255,0.12);
+  --btn-func-bg: #16161f;
+  --btn-clear-bg: rgba(255,107,107,0.1);
+  --notch-bg: #0a0a0f;
+  --notch-dot: #2a2a3a;
+  --shadow: rgba(109,158,255,0.15);
+  --hist-bg: #1c1c28;
+  --hist-border: rgba(255,255,255,0.05);
+  --frame-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(109,158,255,0.15);
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  transition: background 0.4s;
+}
+
+.phone-frame {
+  width: 370px;
+  background: var(--surface);
+  border-radius: 44px;
+  padding: 20px 20px 30px;
+  box-shadow: var(--frame-shadow);
+  animation: fadeUp 0.6s ease forwards;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.notch {
+  width:100px;height:26px;background:var(--notch-bg);
+  border-radius:0 0 16px 16px;margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background 0.3s;
+}
+.notch-cam{width:10px;height:10px;background:var(--notch-dot);border-radius:50%;}
+.notch-speaker{width:40px;height:4px;background:var(--notch-dot);border-radius:2px;}
+
+/* Header */
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:0 4px 12px;}
+.app-title{font-weight:800;font-size:12px;color:var(--text-muted);letter-spacing:3px;text-transform:uppercase;transition:color 0.3s;}
+
+.header-right{display:flex;gap:6px;align-items:center;}
+
+/* Dark mode toggle */
+.dark-toggle {
+  width:36px;height:20px;background:var(--btn-mid);border-radius:10px;
+  border:1px solid var(--btn-num-border);cursor:pointer;position:relative;
+  transition:background 0.3s;display:flex;align-items:center;padding:2px;
+}
+.dark-toggle-ball {
+  width:14px;height:14px;background:var(--accent);border-radius:50%;
+  transition:transform 0.3s,background 0.3s;
+  transform:translateX(0);
+}
+[data-theme="dark"] .dark-toggle-ball { transform:translateX(16px); }
+.dark-toggle-icon{font-size:9px;position:absolute;right:4px;top:50%;transform:translateY(-50%);}
+[data-theme="dark"] .dark-toggle-icon{left:4px;right:auto;}
+
+.mode-toggle{display:flex;gap:5px;}
+.mode-btn{
+  height:28px;padding:0 10px;border-radius:20px;
+  background:var(--btn-mid);border:1px solid var(--btn-num-border);
+  color:var(--text-muted);font-size:10px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;font-family:'Syne',sans-serif;
+}
+.mode-btn.active{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+
+/* Display */
+.display{
+  background:var(--surface2);border-radius:22px;
+  padding:18px 22px 14px;margin-bottom:12px;
+  border:1px solid var(--btn-num-border);min-height:105px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;transition:background 0.3s,border 0.3s;
+}
+.display::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.3;}
+.expression{font-family:'Space Mono',monospace;font-size:12px;color:var(--text-muted);text-align:right;min-height:18px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color 0.3s;}
+.result{font-family:'Space Mono',monospace;font-size:40px;font-weight:700;color:var(--text);text-align:right;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color 0.3s;}
+.result.error{color:var(--accent2);font-size:20px;}
+.result.computed{color:var(--accent);}
+
+/* History */
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:0 2px;}
+.history-label{font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;}
+.clear-history-btn{
+  height:22px;padding:0 8px;border-radius:10px;
+  background:var(--btn-clear-bg);border:1px solid rgba(239,68,68,0.15);
+  color:var(--accent2);font-size:9px;font-weight:700;
+  cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.2s;
+}
+.clear-history-btn:hover{background:rgba(239,68,68,0.2);}
+.history-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding:0 2px;}
+.history-strip::-webkit-scrollbar{display:none;}
+.history-chip{
+  background:var(--hist-bg);border:1px solid var(--hist-border);
+  border-radius:20px;padding:4px 8px 4px 10px;
+  font-family:'Space Mono',monospace;font-size:10px;
+  color:var(--text-muted);white-space:nowrap;
+  cursor:pointer;flex-shrink:0;transition:all 0.2s;
+  display:flex;align-items:center;gap:6px;
+}
+.history-chip:hover{border-color:var(--accent);color:var(--accent);}
+.chip-delete{
+  width:14px;height:14px;border-radius:50%;
+  background:rgba(239,68,68,0.1);border:none;
+  color:var(--accent2);font-size:10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;line-height:1;
+}
+.chip-delete:hover{background:rgba(239,68,68,0.3);}
+
+/* Sci panel */
+.sci-panel{display:none;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+.sci-panel.show{display:grid;}
+.btn-sci{
+  height:42px;border-radius:12px;background:var(--btn-num);
+  color:var(--accent3);border:1px solid rgba(5,150,105,0.2);
+  font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+  cursor:pointer;transition:all 0.15s;box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+.btn-sci:hover{background:var(--accent3);color:white;}
+.btn-sci:active{transform:scale(0.93);}
+
+/* Algebra panel */
+.algebra-panel{display:none;flex-direction:column;gap:10px;margin-bottom:10px;background:var(--surface2);border-radius:18px;padding:14px;border:1px solid rgba(37,99,235,0.1);transition:background 0.3s;}
+.algebra-panel.show{display:flex;}
+.alg-title{font-size:11px;font-weight:800;color:var(--accent);letter-spacing:2px;text-transform:uppercase;}
+.alg-type-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.alg-type-btn{height:34px;border-radius:10px;background:var(--btn-num);border:1px solid var(--btn-num-border);color:var(--text);font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.alg-type-btn:hover,.alg-type-btn.active{background:var(--accent);color:white;border-color:var(--accent);}
+.alg-form{display:flex;flex-direction:column;gap:8px;}
+.alg-form-label{font-size:11px;color:var(--text-muted);font-weight:700;margin-bottom:2px;}
+.alg-row{display:flex;gap:8px;align-items:center;}
+.alg-row label{font-size:11px;color:var(--text-muted);font-weight:700;min-width:70px;}
+.alg-input{flex:1;background:var(--btn-num);border:1px solid var(--btn-num-border);border-radius:10px;padding:7px 12px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text);outline:none;transition:border 0.2s,background 0.3s,color 0.3s;}
+.alg-input:focus{border-color:var(--accent);}
+.alg-solve-btn{width:100%;height:38px;border-radius:12px;background:var(--accent);color:white;border:none;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px;box-shadow:0 4px 12px rgba(37,99,235,0.3);transition:all 0.15s;}
+.alg-solve-btn:hover{box-shadow:0 6px 18px rgba(37,99,235,0.4);}
+.alg-result{background:var(--btn-num);border-radius:12px;padding:10px 14px;font-family:'Space Mono',monospace;font-size:13px;color:var(--accent);font-weight:700;border:1px solid rgba(37,99,235,0.15);min-height:36px;transition:background 0.3s;}
+
+/* Main buttons */
+.btn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.btn{height:64px;border-radius:18px;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:18px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;outline:none;-webkit-tap-highlight-color:transparent;}
+.btn:active{transform:scale(0.94);}
+.btn-num{background:var(--btn-num);color:var(--text);border:1px solid var(--btn-num-border);box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.btn-num:hover{box-shadow:0 4px 14px rgba(0,0,0,0.1);}
+.btn-op{background:var(--btn-op-bg);color:var(--accent);border:1px solid rgba(37,99,235,0.15);font-size:22px;}
+.btn-op:hover{background:rgba(37,99,235,0.14);}
+.btn-func{background:var(--btn-func-bg);color:var(--text-muted);border:1px solid var(--btn-num-border);font-size:14px;}
+.btn-equals{background:var(--accent);color:white;border:none;box-shadow:0 8px 24px rgba(37,99,235,0.35);font-size:24px;}
+.btn-equals:hover{box-shadow:0 12px 32px rgba(37,99,235,0.45);transform:translateY(-1px);}
+.btn-equals:active{transform:scale(0.94);}
+.btn-clear{background:var(--btn-clear-bg);color:var(--accent2);border:1px solid rgba(239,68,68,0.15);}
+.btn-clear:hover{background:rgba(239,68,68,0.14);}
+.btn-zero{grid-column:span 2;text-align:left;padding-left:26px;}
+
+.bottom-bar{display:flex;justify-content:center;gap:6px;margin-top:16px;}
+.bar-dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted);opacity:0.3;}
+.bar-dot.active{width:20px;border-radius:3px;background:var(--accent);opacity:1;}
+
+.ripple{position:absolute;border-radius:50%;background:rgba(128,128,128,0.15);transform:scale(0);animation:ripple-anim 0.4s ease-out;pointer-events:none;}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake 0.3s ease;}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="notch"><div class="notch-cam"></div><div class="notch-speaker"></div><div class="notch-cam"></div></div>
+
+  <div class="app-header">
+    <span class="app-title">CalcPro</span>
+    <div class="header-right">
+      <button class="dark-toggle" onclick="toggleDark()" title="Toggle dark mode">
+        <div class="dark-toggle-ball"></div>
+        <span class="dark-toggle-icon" id="themeIcon">🌙</span>
+      </button>
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="basicBtn" onclick="setMode('basic')">Basic</button>
+        <button class="mode-btn" id="sciBtn" onclick="setMode('sci')">Science</button>
+        <button class="mode-btn" id="algBtn" onclick="setMode('alg')">Algebra</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="display" id="display">
+    <div class="expression" id="expression"></div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <!-- History -->
+  <div class="history-header" id="histHeader" style="display:none">
+    <span class="history-label">History</span>
+    <button class="clear-history-btn" onclick="clearAllHistory()">🗑 Clear All</button>
+  </div>
+  <div class="history-strip" id="historyStrip"></div>
+
+  <!-- Scientific -->
+  <div class="sci-panel" id="sciPanel">
+    <button class="btn-sci" onclick="sciOp('sin')">sin</button>
+    <button class="btn-sci" onclick="sciOp('cos')">cos</button>
+    <button class="btn-sci" onclick="sciOp('tan')">tan</button>
+    <button class="btn-sci" onclick="sciOp('log')">log</button>
+    <button class="btn-sci" onclick="sciOp('sqrt')">√x</button>
+    <button class="btn-sci" onclick="sciOp('sq')">x²</button>
+    <button class="btn-sci" onclick="sciOp('inv')">1/x</button>
+    <button class="btn-sci" onclick="insertPi()">π</button>
+  </div>
+
+  <!-- Algebra -->
+  <div class="algebra-panel" id="algebraPanel">
+    <div class="alg-title">Algebra Solver</div>
+    <div class="alg-type-btns">
+      <button class="alg-type-btn active" id="linBtn" onclick="setAlgType('linear')">ax+b=c</button>
+      <button class="alg-type-btn" id="quadBtn" onclick="setAlgType('quadratic')">ax²+bx+c</button>
+      <button class="alg-type-btn" id="pctBtn" onclick="setAlgType('percent')">X% of Y</button>
+    </div>
+    <div id="linearForm" class="alg-form">
+      <div class="alg-form-label">Solve: ax + b = c → find x</div>
+      <div class="alg-row"><label>a =</label><input class="alg-input" id="la" type="number" placeholder="coefficient"></div>
+      <div class="alg-row"><label>b =</label><input class="alg-input" id="lb" type="number" placeholder="constant"></div>
+      <div class="alg-row"><label>c =</label><input class="alg-input" id="lc" type="number" placeholder="result"></div>
+      <button class="alg-solve-btn" onclick="solveLinear()">Solve for x →</button>
+    </div>
+    <div id="quadForm" class="alg-form" style="display:none">
+      <div class="alg-form-label">Solve: ax² + bx + c = 0</div>
+      <div class="alg-row"><label>a =</label><input class="alg-input" id="qa" type="number" placeholder="e.g. 1"></div>
+      <div class="alg-row"><label>b =</label><input class="alg-input" id="qb" type="number" placeholder="e.g. -5"></div>
+      <div class="alg-row"><label>c =</label><input class="alg-input" id="qc" type="number" placeholder="e.g. 6"></div>
+      <button class="alg-solve-btn" onclick="solveQuad()">Solve for x →</button>
+    </div>
+    <div id="pctForm" class="alg-form" style="display:none">
+      <div class="alg-form-label">What is X% of Y?</div>
+      <div class="alg-row"><label>X% =</label><input class="alg-input" id="px" type="number" placeholder="e.g. 25"></div>
+      <div class="alg-row"><label>of Y =</label><input class="alg-input" id="py" type="number" placeholder="e.g. 200"></div>
+      <button class="alg-solve-btn" onclick="solvePct()">Calculate →</button>
+    </div>
+    <div class="alg-result" id="algResult">Answer will appear here...</div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="btn-grid" id="mainGrid">
+    <button class="btn btn-clear" onclick="clearAll()">AC</button>
+    <button class="btn btn-func" onclick="toggleSign()">+/−</button>
+    <button class="btn btn-func" onclick="doPercent()">%</button>
+    <button class="btn btn-op" onclick="inputOp('÷')">÷</button>
+    <button class="btn btn-num" onclick="inputNum('7')">7</button>
+    <button class="btn btn-num" onclick="inputNum('8')">8</button>
+    <button class="btn btn-num" onclick="inputNum('9')">9</button>
+    <button class="btn btn-op" onclick="inputOp('×')">×</button>
+    <button class="btn btn-num" onclick="inputNum('4')">4</button>
+    <button class="btn btn-num" onclick="inputNum('5')">5</button>
+    <button class="btn btn-num" onclick="inputNum('6')">6</button>
+    <button class="btn btn-op" onclick="inputOp('−')">−</button>
+    <button class="btn btn-num" onclick="inputNum('1')">1</button>
+    <button class="btn btn-num" onclick="inputNum('2')">2</button>
+    <button class="btn btn-num" onclick="inputNum('3')">3</button>
+    <button class="btn btn-op" onclick="inputOp('+')">+</button>
+    <button class="btn btn-num btn-zero" onclick="inputNum('0')">0</button>
+    <button class="btn btn-num" onclick="inputDot()">.</button>
+    <button class="btn btn-equals" onclick="calculate()">=</button>
+  </div>
+
+  <div class="bottom-bar"><div class="bar-dot"></div><div class="bar-dot active"></div><div class="bar-dot"></div></div>
+</div>
+
+<script>
+let current='0', expression='', operator=null, prevValue=null, shouldReset=false;
+let history = JSON.parse(localStorage.getItem('calcHistory') || '[]');
+
+// Load saved theme
+const savedTheme = localStorage.getItem('calcTheme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+function toggleDark() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('calcTheme', newTheme);
+  document.getElementById('themeIcon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+}
+
+function updateDisplay(res, expr, isComputed=false, isError=false) {
+  const r = document.getElementById('result'), e = document.getElementById('expression');
+  r.className = 'result';
+  if(isError) r.classList.add('error');
+  if(isComputed) r.classList.add('computed');
+  let v = String(res); if(v.length > 12) v = parseFloat(res).toExponential(4);
+  r.textContent = v; e.textContent = expr || '';
+}
+function inputNum(n) {
+  if(shouldReset){current=n;shouldReset=false;}
+  else{current=current==='0'?n:current+n;if(current.length>12)return;}
+  updateDisplay(current,expression);
+}
+function inputDot(){if(shouldReset){current='0.';shouldReset=false;}else if(!current.includes('.'))current+='.';updateDisplay(current,expression);}
+function inputOp(op){if(operator&&!shouldReset)calculate(true);prevValue=parseFloat(current);operator=op;expression=current+' '+op;shouldReset=true;updateDisplay(current,expression);}
+function calculate(chained=false){
+  if(!operator||prevValue===null)return;
+  const curr=parseFloat(current); let result;
+  const expr=expression+(shouldReset?'':' '+current)+' =';
+  switch(operator){
+    case '+':result=prevValue+curr;break;
+    case '−':result=prevValue-curr;break;
+    case '×':result=prevValue*curr;break;
+    case '÷':if(curr===0){showError("Cannot divide by 0!");return;}result=prevValue/curr;break;
+    default:return;
+  }
+  result=parseFloat(result.toFixed(10));
+  if(!chained){addHistory(expr+' '+result);expression='';operator=null;prevValue=null;}
+  current=String(result);shouldReset=true;
+  updateDisplay(result,chained?expression:'',!chained);
+}
+function clearAll(){current='0';expression='';operator=null;prevValue=null;shouldReset=false;updateDisplay('0','');}
+function toggleSign(){current=String(parseFloat(current)*-1);updateDisplay(current,expression);}
+function doPercent(){current=String(parseFloat(current)/100);updateDisplay(current,expression);}
+function sciOp(op){
+  const val=parseFloat(current); let result;
+  switch(op){
+    case 'sin':result=Math.sin(val*Math.PI/180);break;
+    case 'cos':result=Math.cos(val*Math.PI/180);break;
+    case 'tan':result=Math.tan(val*Math.PI/180);break;
+    case 'log':result=Math.log10(val);break;
+    case 'sqrt':result=Math.sqrt(val);break;
+    case 'sq':result=val*val;break;
+    case 'inv':result=1/val;break;
+  }
+  result=parseFloat(result.toFixed(8));
+  addHistory(op+'('+val+') = '+result);
+  current=String(result);shouldReset=true;
+  updateDisplay(result,op+'('+val+')',true);
+}
+function insertPi(){current=String(Math.PI);shouldReset=true;updateDisplay(Math.PI.toFixed(8),'π');}
+function showError(msg){updateDisplay(msg,'',false,true);const d=document.getElementById('display');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),300);clearAll();}
+
+function saveHistory(){localStorage.setItem('calcHistory',JSON.stringify(history));}
+function addHistory(e){history.unshift(e);if(history.length>20)history.pop();saveHistory();renderHistory();}
+function deleteHistory(i){history.splice(i,1);saveHistory();renderHistory();}
+function clearAllHistory(){history=[];saveHistory();renderHistory();}
+
+function renderHistory(){
+  const s=document.getElementById('historyStrip');
+  const h=document.getElementById('histHeader');
+  s.innerHTML='';
+  if(history.length===0){h.style.display='none';return;}
+  h.style.display='flex';
+  history.forEach((item,i)=>{
+    const c=document.createElement('div');c.className='history-chip';
+    const txt=document.createElement('span');txt.textContent=item;
+    txt.onclick=()=>{const p=item.split('=');if(p.length>1){current=p[p.length-1].trim();updateDisplay(current,'');}};
+    const del=document.createElement('button');del.className='chip-delete';del.textContent='×';del.title='Delete';
+    del.onclick=(e)=>{e.stopPropagation();deleteHistory(i);};
+    c.appendChild(txt);c.appendChild(del);s.appendChild(c);
+  });
+}
+
+// Algebra
+function setAlgType(t){
+  document.getElementById('linearForm').style.display=t==='linear'?'flex':'none';
+  document.getElementById('quadForm').style.display=t==='quadratic'?'flex':'none';
+  document.getElementById('pctForm').style.display=t==='percent'?'flex':'none';
+  ['linBtn','quadBtn','pctBtn'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(t==='linear'?'linBtn':t==='quadratic'?'quadBtn':'pctBtn').classList.add('active');
+  document.getElementById('algResult').textContent='Answer will appear here...';
+}
+function solveLinear(){
+  const a=parseFloat(document.getElementById('la').value),b=parseFloat(document.getElementById('lb').value),c=parseFloat(document.getElementById('lc').value);
+  if(isNaN(a)||isNaN(b)||isNaN(c)){document.getElementById('algResult').textContent='⚠️ Fill all fields!';return;}
+  if(a===0){document.getElementById('algResult').textContent='⚠️ a cannot be 0!';return;}
+  const x=(c-b)/a;
+  document.getElementById('algResult').textContent='x = ('+c+' − '+b+') ÷ '+a+' = '+parseFloat(x.toFixed(6));
+  addHistory(a+'x + '+b+' = '+c+' → x = '+parseFloat(x.toFixed(4)));
+}
+function solveQuad(){
+  const a=parseFloat(document.getElementById('qa').value),b=parseFloat(document.getElementById('qb').value),c=parseFloat(document.getElementById('qc').value);
+  if(isNaN(a)||isNaN(b)||isNaN(c)){document.getElementById('algResult').textContent='⚠️ Fill all fields!';return;}
+  const d=b*b-4*a*c;
+  if(d<0){document.getElementById('algResult').textContent='No real roots (discriminant < 0)';return;}
+  const x1=(-b+Math.sqrt(d))/(2*a),x2=(-b-Math.sqrt(d))/(2*a);
+  document.getElementById('algResult').textContent=d===0?'x = '+parseFloat(x1.toFixed(6)):'x₁ = '+parseFloat(x1.toFixed(4))+'   x₂ = '+parseFloat(x2.toFixed(4));
+  addHistory(a+'x²+'+b+'x+'+c+'=0 → x₁='+parseFloat(x1.toFixed(3)));
+}
+function solvePct(){
+  const x=parseFloat(document.getElementById('px').value),y=parseFloat(document.getElementById('py').value);
+  if(isNaN(x)||isNaN(y)){document.getElementById('algResult').textContent='⚠️ Fill all fields!';return;}
+  const r=(x/100)*y;
+  document.getElementById('algResult').textContent=x+'% of '+y+' = '+parseFloat(r.toFixed(4));
+  addHistory(x+'% of '+y+' = '+r);
+}
+
+function setMode(mode){
+  document.getElementById('sciPanel').classList.toggle('show',mode==='sci');
+  document.getElementById('algebraPanel').classList.toggle('show',mode==='alg');
+  document.getElementById('mainGrid').style.display=mode==='alg'?'none':'grid';
+  ['basicBtn','sciBtn','algBtn'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(mode==='basic'?'basicBtn':mode==='sci'?'sciBtn':'algBtn').classList.add('active');
+  if(mode==='alg')setAlgType('linear');
+}
+
+// Ripple
+document.querySelectorAll('.btn,.btn-sci,.alg-solve-btn').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    const ripple=document.createElement('span');ripple.className='ripple';
+    const rect=this.getBoundingClientRect(),size=Math.max(rect.width,rect.height);
+    ripple.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+    this.appendChild(ripple);setTimeout(()=>ripple.remove(),400);
+  });
+});
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key>='0'&&e.key<='9')inputNum(e.key);
+  else if(e.key==='.')inputDot();
+  else if(e.key==='+')inputOp('+');
+  else if(e.key==='-')inputOp('−');
+  else if(e.key==='*')inputOp('×');
+  else if(e.key==='/'){e.preventDefault();inputOp('÷');}
+  else if(e.key==='Enter'||e.key==='=')calculate();
+  else if(e.key==='Escape')clearAll();
+  else if(e.key==='Backspace'){if(current.length>1)current=current.slice(0,-1);else current='0';updateDisplay(current,expression);}
+});
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
